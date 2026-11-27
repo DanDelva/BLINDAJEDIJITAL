@@ -1,11 +1,14 @@
 // Apps Script: guarda el podio en una hoja de Google Sheets. Sin servidor ni base de datos.
-// Pega este archivo en script.google.com, vinculado a una hoja (Extensiones → Apps Script).
+// Pega este archivo en un proyecto nuevo de script.google.com. La hoja "Podio Blindaje digital" se crea sola la primera vez.
 const HOJA = 'Podio';
 
 function hoja_() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const props = PropertiesService.getScriptProperties();
+  let id = props.getProperty('SSID'), ss;
+  if (id) ss = SpreadsheetApp.openById(id);
+  else { ss = SpreadsheetApp.create('Podio Blindaje digital'); props.setProperty('SSID', ss.getId()); }
   let sh = ss.getSheetByName(HOJA);
-  if (!sh) { sh = ss.insertSheet(HOJA); sh.appendRow(['id', 'nombre', 'puntos', 'fecha']); }
+  if (!sh) { sh = ss.getSheets()[0]; sh.setName(HOJA); sh.appendRow(['id', 'nombre', 'puntos', 'fecha']); }
   return sh;
 }
 

@@ -330,7 +330,7 @@ const showPts=()=>{$('#pts').textContent=total()};
 let board=[];try{board=JSON.parse(localStorage.getItem('bd-podio')||'[]')}catch(e){}
 const saveBoard=()=>{try{localStorage.setItem('bd-podio',JSON.stringify(board))}catch(e){}};
 /* Podio compartido: pega aquí la URL de tu Apps Script (termina en /exec). Vacío = solo este dispositivo. */
-const ENDPOINT='';
+const ENDPOINT='https://script.google.com/macros/s/AKfycbwQxX2VeupXW4QGsQ8Pb_3_uf74HZJlrtTvgXLiHLYPdjuR01VdL8bL4JY6hAYkxbI5/exec';
 const mergeBoard=list=>{if(!Array.isArray(list))return;const m=new Map(board.map(r=>[r.id,r]));list.forEach(r=>{if(r&&r.id&&r.n&&Number.isFinite(+r.s))m.set(+r.id,{n:String(r.n).slice(0,18),s:+r.s,id:+r.id})});board=[...m.values()].sort((a,b)=>b.s-a.s||a.id-b.id).slice(0,50);saveBoard()};
 async function pull(){if(!ENDPOINT)return false;try{const r=await fetch(ENDPOINT+'?t='+Date.now());mergeBoard(await r.json());return true}catch(e){return false}}
 async function push(r){if(!ENDPOINT)return;try{await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(r)})}catch(e){}}
