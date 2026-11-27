@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blindaje digital: retos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: juego de feria para chavos de prepa: directo, rápido, con trampas difíciles.
+   IDEA: un recorrido de 4 retos que termina en un podio, como una carrera.
+   PICTURE: escudo con el degradado del taller; celulares simulados en cada reto; podio al final.
+   COLOUR and TYPE: azul noche y crema del deck, degradado suave ámbar→terracota→rosa viejo→lavanda; Sora + Inter + JetBrains Mono para links.
+   LAYOUT: portada con nombre y Empezar; barra de progreso fija; un reto por pantalla; podio de cierre. */
+:root{color-scheme:light dark;--bg:light-dark(#f3efe7,#151421);--ink:light-dark(#1f1e2e,#f1ede6);--mut:light-dark(#5f5a74,#aca9ba);--card:light-dark(#fff,#212033);--line:light-dark(#e1dace,#34324a);--soft:light-dark(#ebe6dc,#2a293d);--navy:#1d1c2f;--ok:#3d8761;--bad:#bf5148;--warn:#b98b31;--grad:linear-gradient(100deg,#e6ad5c,#d77a55 38%,#b35c7a 72%,#7568b5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h2{font-size:clamp(30px,4.6vw,44px)}h3{font-size:22px}
+p{margin:.4em 0}small{display:block;color:var(--mut);font-size:14px}
+button{font:inherit;font-weight:600;cursor:pointer;border:0;border-radius:14px;min-height:48px;padding:10px 18px;color:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid #d77a55;outline-offset:2px}
+input{font:500 18px/1.2 Inter,sans-serif;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);width:100%;min-height:54px}
+.mono{font-family:"JetBrains Mono",monospace}
+.top{position:sticky;top:0;z-index:9;display:flex;align-items:center;gap:12px;padding:10px max(4vw,14px);background:var(--navy);color:#f1ede6;border-bottom:3px solid;border-image:var(--grad) 1}
+.brand{display:flex;align-items:center;gap:10px;font:700 17px Sora;white-space:nowrap}.brand svg{width:28px;height:32px;flex:none}
+.steps{flex:1;display:flex;justify-content:center;gap:6px;align-items:center}
+.steps span{display:flex;align-items:center;gap:6px;font-size:13px;color:#ffffffaa;white-space:nowrap}
+.steps i{width:24px;height:24px;border-radius:50%;border:2px solid #ffffff55;display:grid;place-items:center;font:700 12px Inter;font-style:normal}
+.steps .now{color:#fff}.steps .now i{background:var(--grad);border:0}.steps .past i{background:#ffffff33;border:0;color:#fff}
+.steps b{width:14px;height:2px;background:#ffffff33}
+.pill{background:#ffffff1c;border-radius:99px;padding:7px 13px;font-size:14px;white-space:nowrap}
+.reset{background:transparent;color:#f1ede6;border:1.5px solid #ffffff55;min-height:40px;font-size:14px;padding:6px 12px;white-space:nowrap}
+.view{display:none}.view.on{display:block}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.wrap{max-width:1180px;margin:0 auto}
+.hero{background:radial-gradient(70% 90% at 85% 40%,#2b2843 0,transparent 70%),var(--navy);color:#f1ede6}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:32px;align-items:center}
+.kick{font-weight:600;font-size:15px;color:#e6ad5c;margin-bottom:14px}
+.hero h1{font-size:clamp(52px,9vw,96px);font-weight:800;line-height:.98;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:6px}
+.hero .sub{font:700 clamp(22px,3vw,30px) Sora;margin:10px 0 12px}
+.hero .lead{font-size:18px;color:#d2d0db;max-width:32em}
+.start{display:flex;gap:10px;margin-top:22px;max-width:520px}
+.start input{background:#ffffff12;border-color:#ffffff38;color:#fff}.start input::placeholder{color:#ffffffaa}
+.btn{background:var(--grad);color:#fff;padding:12px 26px;font-weight:700;min-height:56px;font-size:18px;flex:none}
+.start .note{color:#b9b7c5}
+.shake{animation:shake .4s}@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.art{position:relative;width:100%;max-width:440px;margin:0 auto;aspect-ratio:1}.art svg{width:100%;height:100%}
+.chip{position:absolute;background:#fff;color:#1f1e2e;border-radius:12px;padding:8px 12px;font-size:13px;font-weight:600;box-shadow:0 12px 30px #0007;white-space:nowrap}
+.chip s{color:var(--bad)}.chip em{font-style:normal;color:var(--ok)}
+.orb{transform-origin:160px 165px;animation:spin 26s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.how{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:20px}
+.how div{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
+.how .ico{width:46px;height:46px;border-radius:14px;background:var(--navy);color:#e6ad5c;display:grid;place-items:center;margin-bottom:10px}.how .ico svg{width:24px;height:24px}
+.how b{display:block;font:700 18px Sora;margin-bottom:4px}
+.home2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px}
+.gh{margin-bottom:22px}.gh small{font-weight:700;color:#b35c7a;font-size:15px;margin-bottom:6px}
+.gh p{color:var(--mut);max-width:42em;font-size:17px}
+.two{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:28px;align-items:start}
+.phone{width:100%;max-width:380px;margin:0 auto;background:#121120;border-radius:42px;padding:11px;box-shadow:0 30px 60px -24px #1d1c2f99}
+.screen{border-radius:32px;min-height:580px;padding:18px 14px;background:linear-gradient(165deg,#2a2943,#2f2c48 60%,#38314c);color:#fff;display:flex;flex-direction:column;gap:12px}
+.clock{font:700 58px/1 Sora;text-align:center;margin-top:14px}.dt{text-align:center;font-size:14px;color:#ffffffcc;margin-top:-6px}
+.ctx{background:#ffffff22;border-radius:12px;padding:8px 12px;font-size:14px}
+.notif{background:#fffffff2;color:#1f1e2e;border-radius:20px;padding:14px;animation:drop .45s cubic-bezier(.2,.9,.3,1.25)}
+@keyframes drop{from{transform:translateY(-24px);opacity:0}}
+.notif .app{display:flex;align-items:center;gap:8px;font-size:13px;color:#5f5a74;margin-bottom:6px}
+.notif .ic{width:22px;height:22px;border-radius:7px;color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700}
+.notif .ago{margin-left:auto}.notif b{display:block;font-size:16px}.notif small{color:#5f5a74}
+.url{display:inline-block;font:500 14px "JetBrains Mono",monospace;color:#3d68a8;text-decoration:underline;overflow-wrap:anywhere}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto}
+.act{background:#ffffff24;color:#fff;border:1.5px solid #ffffff44}
+.act.right{background:var(--ok);border-color:var(--ok)}.act.wrong{background:var(--bad);border-color:var(--bad)}.act:disabled{cursor:default}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px}
+.stat{display:flex;gap:10px 22px;flex-wrap:wrap;align-items:center;margin-bottom:16px;color:var(--mut);font-size:15px}
+.lives{display:flex;gap:6px}.lives svg{width:28px;height:32px}
+.res h3{font-size:26px;margin-bottom:8px}.good h3{color:var(--ok)}.badr h3{color:var(--bad)}.meh h3{color:var(--warn)}
+.lose{background:light-dark(#f5e8e4,#3a2729);border-radius:12px;padding:10px 12px}
+.next{background:var(--ink);color:var(--bg);margin-top:14px}
+.go{background:var(--grad);color:#fff;margin-top:18px;min-height:56px;font-size:18px;padding:12px 26px}
+.hint{color:var(--mut);font-size:17px}
+.skip{background:none;color:var(--mut);text-decoration:underline;font-weight:500;font-size:14px;min-height:40px;padding:6px 0;margin-top:18px}
+.prof{background:#fff;color:#1f1e2e;border-radius:20px;padding:16px}
+.ph{display:flex;gap:14px;align-items:center;margin-bottom:12px}
+.av{width:70px;height:70px;border-radius:50%;background:var(--grad);display:grid;place-items:center;font:800 24px Sora;color:#fff;flex:none}
+.nums{display:flex;gap:14px;font-size:13px;color:#5f5a74;margin:4px 0}.nums b{color:#1f1e2e}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.tile{aspect-ratio:1;border-radius:8px;padding:6px;display:flex;flex-direction:column;justify-content:end;font-size:12px;line-height:1.2;color:#fff;font-weight:600;text-shadow:0 1px 3px #0009}
+.tile em{font-style:normal;font-weight:500;opacity:.9}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin:14px 0}
+.opt{background:var(--soft);font-family:"JetBrains Mono",monospace;border:2px solid transparent}
+.opt.wrong{border-color:var(--bad);opacity:.55}.opt.right{background:var(--ok);color:#fff}
+.lab{margin-top:24px}.pwrow{display:flex;gap:8px}.pwrow button{flex:none;background:var(--soft)}
+#pw{font-family:"JetBrains Mono",monospace}
+.gen{background:var(--soft)}
+.crack{font:700 15px/1.4 "JetBrains Mono",monospace;background:#121120;color:#a6d8b8;border-radius:14px;padding:14px;min-height:52px;overflow-wrap:anywhere;margin:14px 0}.crack.red{color:#e29b93}
+.meter{height:14px;background:var(--soft);border-radius:99px;overflow:hidden;margin:10px 0 4px}.meter i{display:block;height:100%;border-radius:99px;transition:width .4s,background .4s}
+.big{font:800 clamp(30px,5vw,46px)/1.05 Sora}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px;margin:8px 0}
+.checks{list-style:none;padding:0;margin:14px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:6px 14px}
+.checks li::before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:9px;background:var(--bad)}.checks li.y::before{background:var(--ok)}
+.note{font-size:14px;color:var(--mut)}
+.arc{max-width:820px;margin:0 auto}
+.hud{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.hud div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 14px;font-size:14px;color:var(--mut)}
+.hud b{display:block;font:800 30px Sora;color:var(--ink)}
+.urlbox{background:var(--navy);color:#fff;border-radius:22px;padding:clamp(24px,5vw,44px) 18px;text-align:center;font:700 clamp(17px,3.6vw,28px)/1.35 "JetBrains Mono",monospace;overflow-wrap:anywhere;min-height:170px;display:grid;place-items:center;transition:box-shadow .2s}
+.urlbox.ok{box-shadow:0 0 0 5px var(--ok)}.urlbox.no{box-shadow:0 0 0 5px var(--bad)}
+.ab{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.ab button{min-height:76px;font-size:21px;color:#fff}
+.real{background:var(--ok)}.fake{background:var(--bad)}
+.dom{background:#e6ad5c;color:#1d1c2f;border-radius:4px;padding:0 3px}.pre{opacity:.6}
+.ex{background:var(--navy);color:#fff;border-radius:14px;padding:14px;font:600 16px "JetBrains Mono",monospace;overflow-wrap:anywhere;margin:12px 0}
+.miss{padding-left:18px}.miss li{margin:10px 0}
+.tg{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}
+.tg b{display:block}.tg.bad b{color:var(--bad)}.tg.okk b{color:var(--ok)}
+.sw{width:62px;height:38px;min-height:38px;border-radius:99px;background:var(--soft);position:relative;padding:0;flex:none;border:1.5px solid var(--line)}
+.sw::after{content:'';position:absolute;top:4px;left:4px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0005;transition:left .2s}
+.sw[aria-checked=true]{background:#5a80b0;border-color:#5a80b0}.sw[aria-checked=true]::after{left:28px}.sw:disabled{cursor:default;opacity:.8}
+.pvx{background:#f7edea;color:#9c4a40;border-radius:10px;padding:8px 10px;font-size:13px;font-weight:600;margin:8px 0}
+.pvbtn{background:#1f1e2e;color:#fff;border-radius:10px;padding:8px;text-align:center;font-size:14px;font-weight:600;margin:8px 0}.pvbtn.off{background:#ebe6dc;color:#5f5a74}
+.locked{background:#ebe6dc;color:#5f5a74;border-radius:12px;padding:34px 10px;text-align:center;font-weight:600}
+.online{display:inline-block;width:9px;height:9px;border-radius:50%;background:#4f9673;margin-right:5px}
+.lbl{text-align:center;font-size:14px;color:#ffffffcc;margin-top:6px}
+.fin{background:radial-gradient(60% 80% at 50% 0,#2b2843 0,transparent 70%),var(--navy);color:#f1ede6;text-align:center}
+.fin h2{font-size:clamp(30px,5vw,48px)}
+.total{font:800 clamp(64px,12vw,120px)/1 Sora;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;margin:8px 0}
+.brk{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px 0}
+.brk span{background:#ffffff14;border-radius:99px;padding:7px 14px;font-size:14px;white-space:nowrap}
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:12px;max-width:620px;margin:36px auto 0}
+.pod{text-align:center;color:#f1ede6}.pod .nm{font:700 17px Sora;overflow-wrap:anywhere}.pod .pt{font-size:14px;color:#c8c6d3;margin-bottom:8px}
+.pod .blk{border-radius:16px 16px 0 0;display:grid;place-items:center;font:800 44px Sora;color:#fff}
+.pod.p1 .blk{height:190px;background:linear-gradient(180deg,#e6ad5c,#d77a55)}.pod.p2 .blk{height:140px;background:linear-gradient(180deg,#b35c7a,#7568b5)}.pod.p3 .blk{height:100px;background:linear-gradient(180deg,#7568b5,#55508a)}
+.pod.me .nm{color:#e6ad5c}.pod.me .blk{box-shadow:0 0 0 4px #fff}
+.rest{max-width:620px;margin:0 auto;text-align:left}
+table{width:100%;border-collapse:collapse}td{padding:10px 8px;border-bottom:1px solid var(--line)}td.num{text-align:right;font-weight:700;white-space:nowrap}
+tr.me td{color:#b35c7a;font-weight:700}
+.fin .rest td{border-color:#ffffff22}.fin tr.me td{color:#e6ad5c}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;max-width:900px;margin:0 auto;text-align:left}
+.tips div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.key{font-size:17px;margin:0 0 10px}.key b{background:light-dark(#f3e6cf,#3a3326);padding:1px 6px;border-radius:6px}
+.tbar{height:8px;background:var(--soft);border-radius:99px;overflow:hidden;margin:-4px 0 12px}.tbar i{display:block;height:100%;width:100%;transition:width .25s linear}
+.last{text-align:center;font-size:16px;margin-top:12px;min-height:2.6em;overflow-wrap:anywhere}
+.keys{text-align:center;font-size:13px;color:var(--mut);margin:6px 0 0}
+kbd{font:600 12px "JetBrains Mono",monospace;background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.tgr{display:flex;align-items:center;gap:10px;flex:none}.swl{font-size:13px;color:var(--mut);width:64px;text-align:right}
+.foot{background:var(--navy);color:#b9b7c5;font-size:14px}.foot b{color:#fff}
+.link{background:none;color:inherit;opacity:.7;text-decoration:underline;font-weight:500;font-size:14px;min-height:40px;padding:6px 0}
+.again{background:var(--soft);margin-top:18px;margin-left:10px;min-height:56px;font-size:17px}
+@media(max-width:900px){.two,.home2{grid-template-columns:1fr}.hero .wrap{grid-template-columns:1fr}.art{max-width:300px}.steps span:not(.now) em{display:none}.steps b{width:8px}}
+@media(max-width:560px){.screen{min-height:460px}.how{grid-template-columns:1fr}.tgr{flex-direction:column-reverse;gap:2px}.swl{width:auto;font-size:12px;text-align:center}.brand span,.steps b,.steps span:not(.now){display:none}.start{flex-direction:column}.screen{min-height:520px}.clock{font-size:48px}.chip{font-size:12px}.acts{grid-template-columns:1fr}.again{margin-left:0;display:block}.keys{display:none}}
+@media(prefers-reduced-motion:reduce){.orb,.notif,.shake{animation:none}.tbar i,.sw::after,.meter i,.urlbox{transition:none}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6ad5c"/><stop offset=".5" stop-color="#d77a55"/><stop offset=".8" stop-color="#b35c7a"/><stop offset="1" stop-color="#7568b5"/></linearGradient></defs></svg>
+
+<header class="top">
+  <div class="brand"><svg viewBox="0 0 24 28"><path d="M12 1 22 5v8c0 7-4.5 11.5-10 14C6.5 24.5 2 20 2 13V5Z" fill="url(#mg)"/><path d="m7.5 13.5 3 3 6-6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Blindaje digital</span></div>
+  <div class="steps" id="steps"></div>
+  <span class="pill" id="ptsPill" hidden>Puntos <b id="pts">0</b></span>
+  <button class="reset" id="reset" hidden>Salir</button>
+</header>
+
+<main>
+<!-- INICIO -->
+<section class="view on" id="v0">
+  <div class="band hero"><div class="wrap">
+    <div>
+      <div class="kick">Taller de ciberseguridad · UVP</div>
+      <h1>Blindaje digital</h1>
+      <div class="sub">4 retos, 5 minutos, un podio</div>
+      <p class="lead">Las estafas de hoy no tienen faltas de ortografía ni vienen de desconocidos. Llegan de tus amigos, de tu banco y hasta de tu escuela. ¿Te darías cuenta?</p>
+      <form class="start" id="startForm"><input id="name" maxlength="18" placeholder="Tu nombre o apodo" aria-label="Tu nombre o apodo" autocomplete="off"><button class="btn" type="submit">Empezar</button></form>
+      <p class="note" style="color:#b9b7c5;margin-top:8px">Tu nombre aparece en el podio del día.</p>
+    </div>
+    <div class="art">
+      <svg viewBox="0 0 320 320" aria-hidden="true">
+        <defs><radialGradient id="glow"><stop offset="0" stop-color="#b35c7a" stop-opacity=".5"/><stop offset="1" stop-color="#b35c7a" stop-opacity="0"/></radialGradient></defs>
+        <circle cx="160" cy="165" r="155" fill="url(#glow)"/>
+        <circle cx="160" cy="165" r="132" fill="none" stroke="#ffffff2a" stroke-dasharray="2 9"/>
+        <circle cx="160" cy="165" r="104" fill="none" stroke="#ffffff1c"/>
+        <g class="orb"><circle cx="160" cy="33" r="6" fill="#e6ad5c"/><circle cx="292" cy="165" r="4" fill="#b35c7a"/><circle cx="66" cy="258" r="5" fill="#7568b5"/></g>
+        <path d="M160 52 250 86v74c0 62-40 102-90 124-50-22-90-62-90-124V86Z" fill="url(#mg)"/>
+        <path d="M160 52 250 86v74c0 62-40 102-90 124Z" fill="#000" opacity=".13"/>
+        <path d="M160 68 236 97v63c0 53-34 87-76 106-42-19-76-53-76-106V97Z" fill="none" stroke="#ffffff66" stroke-width="2"/>
+        <path d="m120 166 30 30 55-60" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div class="chip" style="left:0;top:16%"><s>streamp1us.com</s> trampa</div>
+      <div class="chip" style="right:0;top:44%">Contraseña: <em>blindada</em></div>
+      <div class="chip" style="left:6%;bottom:6%">Código: nunca se comparte</div>
+    </div>
+  </div></div>
+  <div class="band"><div class="wrap home2">
+    <div><h2>Cómo se juega</h2><div class="how" id="how"></div></div>
+    <div class="panel"><h3>Podio de hoy</h3><table><tbody id="homeRank"></tbody></table></div>
+  </div></div>
+</section>
+
+<!-- RETO 1 -->
+<section class="view" id="v1"><div class="band"><div class="wrap">
+  <div class="gh"><small>Reto 1 de 4</small><h2>Un día en tu celular</h2><p>Te llegan 12 notificaciones. Lee con calma: algunas son trampas muy bien hechas y otras son reales. Tienes 3 escudos y pierdes uno cada vez que caes.</p></div>
+  <div class="two">
+    <div class="phone"><div class="screen" id="d-screen"></div></div>
+    <div class="panel"><div class="stat"><span>Escudos</span><div class="lives" id="d-lives"></div><span id="d-prog"></span></div><div id="d-fb" aria-live="polite"></div></div>
+  </div>
+  <button class="skip" data-skip>Saltar este reto</button>
+</div></div></section>
+
+<!-- RETO 2 -->
+<section class="view" id="v2"><div class="band"><div class="wrap arc">
+  <div class="gh"><small>Reto 2 de 4</small><h2>Link o trampa</h2><p>40 segundos. Aparece un enlace y decides: ¿real o trampa? Acierto +10, tres seguidos +15, error −10.</p></div>
+  <div id="a-intro" class="panel">
+    <h3>Antes de empezar: dónde mirar</h3>
+    <p>Ignora el «https://». Busca la parte antes de la primera «/» y léela de derecha a izquierda: lo que manda son las dos últimas partes (tres en .com.mx o .gob.mx). Ojo con letras cambiadas: rn por m, 1 por l, l por I.</p>
+    <div class="ex"><span class="pre">https://www.instagram.com.</span><span class="dom">verify-login.net</span><span class="pre">/login</span></div>
+    <p>Este parece de Instagram, pero en realidad te lleva a <b>verify-login.net</b>.</p>
+    <button class="go" id="a-go">Empezar los 40 segundos</button>
+    <p class="note">En computadora: <kbd>←</kbd> real, <kbd>→</kbd> trampa.</p>
+  </div>
+  <div id="a-game" hidden>
+    <div class="hud"><div>Tiempo<b id="a-t">40</b></div><div>Puntos<b id="a-s">0</b></div><div>Racha<b id="a-k">0</b></div></div>
+    <div class="tbar"><i id="a-bar"></i></div>
+    <p class="note" style="text-align:center;margin:0 0 8px">¿Este enlace te lleva al sitio real?</p>
+    <div class="urlbox" id="a-url"></div>
+    <div class="ab"><button class="real" id="a-r">Real</button><button class="fake" id="a-f">Trampa</button></div>
+    <p class="keys"><kbd>←</kbd> Real · <kbd>→</kbd> Trampa</p>
+    <p class="last" id="a-last" aria-live="polite">Con 3 aciertos seguidos cada acierto vale 15.</p>
+  </div>
+  <div id="a-end" class="panel" hidden>
+    <small>Puntos de este reto</small><div class="big" id="a-final">0</div>
+    <p id="a-acc" class="hint"></p>
+    <h3 style="margin-top:16px">Dónde te engañaron</h3><ul class="miss" id="a-miss"></ul>
+    <button class="go" data-next>Siguiente reto →</button><button class="again" id="a-again">Jugar otra vez</button>
+  </div>
+  <button class="skip" data-skip>Saltar este reto</button>
+</div></div></section>
+
+<!-- RETO 3 -->
+<section class="view" id="v3"><div class="band"><div class="wrap">
+  <div class="gh"><small>Reto 3 de 4</small><h2>Hazte hacker</h2><p>Ahora tú eres el atacante. Este es el perfil público de Sofi y su contraseña está escondida en lo que publica. Tienes 3 intentos.</p></div>
+  <div class="two">
+    <div class="phone"><div class="screen">
+      <div class="prof">
+        <div class="ph"><div class="av">SM</div><div><b>@sofi.mtz</b><div class="nums"><span><b>48</b> publicaciones</span><span><b>612</b> seguidores</span></div></div></div>
+        <p style="margin:0 0 4px"><b>Sofi Martínez</b></p>
+        <p style="margin:0 0 10px;font-size:14px">17 · Prepa 5 · Puebla<br>Fan de los Pumas y de mi perrito</p>
+        <div class="tiles" id="h-tiles"></div>
+      </div>
+      <div class="lbl">Perfil simulado: Sofi no existe</div>
+    </div></div>
+    <div class="panel">
+      <h3>Entra a la cuenta de Sofi</h3>
+      <p class="hint" id="h-msg" aria-live="polite">¿Cuál es su contraseña?</p>
+      <div class="opts" id="h-opts"></div>
+      <div id="h-res" aria-live="polite"></div>
+    </div>
+  </div>
+  <div class="panel lab" id="lab" hidden>
+    <h3>Segunda parte: defiéndete</h3>
+    <p>Escribe una contraseña que creas que nadie podría descifrar. Ganas puntos según qué tan fuerte sea. <span class="note">Usa una de ejemplo, no la tuya real. Nada sale de este dispositivo.</span></p>
+    <div class="pwrow" style="margin-top:12px"><input id="pw" type="text" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Escribe una contraseña" aria-label="Contraseña de prueba"><button class="gen" id="gen">Sugerir frase</button></div>
+    <div class="crack" id="crack">Una computadora espera tu contraseña…</div>
+    <div class="kv">
+      <div><small>Tiempo para descifrarla</small><div class="big" id="l-time">—</div></div>
+      <div><small>Nivel</small><div class="big" id="l-lvl">—</div></div>
+      <div><small>Puntos (Regular 5 · Fuerte 15 · Blindada 30)</small><div class="big" id="l-pts">0</div></div>
+    </div>
+    <div class="meter"><i id="l-bar" style="width:0"></i></div>
+    <p class="note" id="l-comb">Suponemos una computadora que prueba 10 mil millones de contraseñas por segundo.</p>
+    <ul class="checks" id="l-checks"></ul>
+    <button class="go" data-next>Siguiente reto →</button>
+  </div>
+  <button class="skip" data-skip>Saltar este reto</button>
+</div></div></section>
+
+<!-- RETO 4 -->
+<section class="view" id="v4"><div class="band"><div class="wrap">
+  <div class="gh"><small>Reto 4 de 4</small><h2>Modo privado</h2><p>Este es tu perfil y está medio abierto. Deja cada ajuste como debe estar para que nadie sepa dónde estás ni pueda robarte la cuenta. Ojo: algunos se activan, otros se apagan y un par ya están bien. Cuando termines, toca «Revisar».</p></div>
+  <div class="two">
+    <div class="phone"><div class="screen"><div class="lbl">Lo que ve un desconocido</div><div class="prof" id="p-prev"></div></div></div>
+    <div class="panel">
+      <div id="p-list"></div>
+      <div id="p-res" aria-live="polite"></div>
+      <button class="go" id="p-check">Revisar mi perfil</button>
+    </div>
+  </div>
+  <button class="skip" data-skip>Saltar este reto</button>
+</div></div></section>
+
+<!-- PODIO -->
+<section class="view" id="v5">
+  <div class="band fin"><div class="wrap">
+    <h2 id="f-title">¡Terminaste!</h2>
+    <div class="total" id="f-total">0</div>
+    <div class="brk" id="f-brk"></div>
+    <p id="f-place" style="font-size:18px"></p>
+    <div class="podium" id="podium"></div>
+    <div class="rest"><table><tbody id="f-rest"></tbody></table></div>
+    <button class="go" id="f-next">Siguiente visitante</button>
+  </div></div>
+  <div class="band"><div class="wrap">
+    <h2 style="text-align:center;margin-bottom:18px">Llévate esto</h2>
+    <div class="tips">
+      <div><b>Antes de tocar un link</b><p>¿Lo esperaba? ¿Quién me lo manda de verdad? ¿Qué dice el dominio, leído de derecha a izquierda?</p></div>
+      <div><b>Los códigos no se comparten</b><p>Ni con tu banco, ni con soporte, ni con tu mejor amigo. Quien te lo pide quiere tu cuenta.</p></div>
+      <div><b>Contraseña de frase</b><p>Tres palabras al azar con números y símbolos, diferente en cada cuenta, y la verificación en dos pasos encendida.</p></div>
+    </div>
+    <p style="text-align:center;margin-top:16px"><button class="link" id="f-clear" style="color:var(--mut)">Borrar podio</button></p>
+  </div></div>
+</section>
+</main>
+
+<footer class="band foot"><div class="wrap">
+  <p><b>Blindaje digital</b> · Daniel del Valle Andrade, Mario Imanol Jiménez Bibiano y Eduardo Isaí Sastre Flores · Grupo 7C · Universidad del Valle de Puebla</p>
+  <p>Todos los mensajes, perfiles y enlaces son simulados para practicar; StreamPlus, EnvíoExpress y BancoSeguro son marcas inventadas. Ningún enlace funciona. El podio se guarda solo en este dispositivo.</p>
+</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n;
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const IC={
+ phone:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>',
+ link:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>',
+ lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14.5v2.5"/></svg>',
+ eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>'};
+const STEPS=['Celular','Links','Hacker','Privacidad','Podio'];
+$('#how').innerHTML=[[IC.phone,'Un día en tu celular','12 notificaciones, 3 escudos. ¿Abrir o no abrir?','Hasta 120 pts'],[IC.link,'Link o trampa','40 segundos para cazar enlaces falsos.','Más rápido, más puntos'],[IC.lock,'Hazte hacker','Adivina una contraseña y luego crea una indescifrable.','Hasta 70 pts'],[IC.eye,'Modo privado','Configura un perfil para que nadie te encuentre.','Hasta 50 pts']].map(h=>`<div><div class="ico">${h[0]}</div><b>${h[1]}</b>${h[2]}<small style="margin-top:8px;font-weight:600">${h[3]}</small></div>`).join('');
+
+/* ---------- Estado ---------- */
+let step=0,player={n:'',id:0},sc={dia:0,links:0,hacker:0,priv:0};
+const total=()=>sc.dia+sc.links+sc.hacker+sc.priv;
+const showPts=()=>{$('#pts').textContent=total()};
+let board=[];try{board=JSON.parse(localStorage.getItem('bd-podio')||'[]')}catch(e){}
+const saveBoard=()=>{try{localStorage.setItem('bd-podio',JSON.stringify(board))}catch(e){}};
+function stepsRender(){
+ const el=$('#steps');if(step===0){el.innerHTML='';return}
+ el.innerHTML=STEPS.map((s,i)=>{const k=i+1,c=k===step?'now':k<step?'past':'';return `${i?'<b></b>':''}<span class="${c}"><i>${k<step?'✓':k}</i><em>${s}</em></span>`}).join('')}
+function go(n){
+ step=n;$$('.view').forEach((v,i)=>v.classList.toggle('on',i===n));
+ $('#ptsPill').hidden=$('#reset').hidden=(n===0||n===5);
+ stepsRender();showPts();scrollTo(0,0);
+ if(n===0)homeRank();if(n===1)diaStart();if(n===2)aIntro();if(n===3)hackStart();if(n===4)privStart();if(n===5)final()}
+const nextStep=()=>go(step+1);
+document.addEventListener('click',e=>{
+ if(e.target.closest('[data-next]'))nextStep();
+ if(e.target.closest('[data-skip]')){if(step===2)aStop();if(step===3)sc.hacker=hPts+lvPts();nextStep()}});
+$('#startForm').addEventListener('submit',e=>{e.preventDefault();const i=$('#name'),n=i.value.trim();
+ if(!n){i.classList.remove('shake');void i.offsetWidth;i.classList.add('shake');i.focus();return}
+ player={n,id:Date.now()};sc={dia:0,links:0,hacker:0,priv:0};go(1)});
+let rs=0;$('#reset').addEventListener('click',()=>{const b=$('#reset');
+ if(!rs){rs=setTimeout(()=>{rs=0;b.textContent='Salir'},3000);b.textContent='¿Salir? Toca otra vez';return}
+ clearTimeout(rs);rs=0;b.textContent='Salir';aStop();$('#name').value='';go(0)});
+function homeRank(){const t=board.slice(0,5);$('#homeRank').innerHTML=t.length?t.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.n)}</td><td class="num">${r.s} pts</td></tr>`).join(''):'<tr><td>Nadie ha jugado todavía. ¡Estrena el podio!</td></tr>'}
+
+/* ---------- Reto 1: Un día en tu celular ---------- */
+const DIA=[
+ {t:'07:10',key:'El dominio real es mx-entregas.info',app:'Mensajes',c:'#4f9673',from:'EnvíoExpress',sub:'+52 55 4170 2283',ctx:'Ayer compraste unos tenis en línea y estás esperando el paquete.',body:'EnvíoExpress: tu pedido MX-48219 está retenido por dirección incompleta. Confirma tus datos para entregarlo hoy.',url:'https://envioexpress.com.mx-entregas.info/confirmar',acts:['Abrir el link','No abrirlo'],ok:1,why:'Sí esperabas un paquete, y con eso cuentan. Pero el dominio real es mx-entregas.info, no envioexpress.com.mx. Rastrea tu pedido desde la app de la tienda.',lose:'La página pedía $19 «por reenvío». Ahora tienen los datos de la tarjeta.'},
+ {t:'08:05',key:'Tú acabas de iniciar sesión',app:'Instagram',c:'#b35c7a',from:'Instagram',sub:'Alerta de seguridad',ctx:'Hace un minuto entraste a tu cuenta desde la compu del laboratorio de la escuela.',body:'Detectamos un inicio de sesión nuevo desde Windows · Puebla, México. ¿Fuiste tú?',acts:['Sí, fui yo','No fui yo'],ok:0,why:'Fuiste tú: acabas de entrar desde la escuela. Esta alerta es real y es buena señal. Eso sí, cierra sesión en esa compu al terminar.',over:'Marcaste tu propio acceso como sospechoso y la app te sacó de tu cuenta.'},
+ {t:'08:50',key:'Pide tu contraseña fuera de instagram.com',app:'Instagram',c:'#b35c7a',from:'valeria.rmz',sub:'Tu amiga · Mensaje directo',body:'holaa, mi prima está en la final de un concurso de baile, ¿me ayudas votando? solo entras con tu insta y le das clic a su foto, porfa',url:'https://concursobaile-votos.com/ig',acts:['Abrir el link','No abrirlo'],ok:1,why:'La cuenta de Valeria está hackeada. El link pide entrar con tu Instagram en una página que no es instagram.com: así se roban cuentas en cadena. Pregúntale a Valeria por otro medio.',lose:'Pusiste tu usuario y contraseña. Ahora tu cuenta manda el mismo mensaje a todos tus contactos.'},
+ {t:'10:20',key:'Lo de gobierno termina en .gob.mx',app:'Correo',c:'#5a80b0',from:'Becas Jóvenes 2026',sub:'avisos@becasjovenes.gob-mx.org',body:'Último día de registro: apoyo de $1 600 al mes para estudiantes de preparatoria. Ten a la mano tu CURP y una foto de tu INE o la de tu tutor.',url:'https://becasjovenes.gob.mx.registro-apoyo.com',acts:['Abrir el link','No abrirlo'],ok:1,why:'Parece de gobierno, pero el dominio real es registro-apoyo.com y el correo viene de gob-mx.org. Los sitios del gobierno terminan en .gob.mx. Con tu CURP y una INE pueden robar tu identidad.',lose:'Subiste tu CURP y la INE de tu mamá. Con eso abren cuentas a su nombre.'},
+ {t:'11:40',key:'La esperabas y es de google.com',app:'Correo',c:'#5a80b0',from:'Leo Ramírez (vía Classroom)',sub:'no-reply@classroom.google.com',ctx:'El profe dijo en clase que Leo subiría hoy la presentación de química.',body:'Leo publicó material nuevo en Química II: «Presentación equipo 3».',url:'https://classroom.google.com/c/NjQ5MTI4/m/Mzk1',acts:['Abrir el link','No abrirlo'],ok:0,why:'La esperabas, viene de Classroom y el dominio real es google.com. No todo es trampa: la idea es revisar, no desconfiar de todo.',over:'Te quedaste sin la presentación y tu equipo te está esperando.'},
+ {t:'12:30',key:'ale.gomezz lleva una z de más',app:'Instagram',c:'#b35c7a',from:'ale.gomezz quiere seguirte',sub:'Ale Gómez · tiene la foto de perfil de tu amiga Ale',body:'abrí cuenta nueva porque me hackearon la otra, agrégame aquí',acts:['Aceptar','Rechazar'],ok:1,why:'Fíjate en la doble z: es una cuenta clonada con la foto de tu amiga. Confírmalo con Ale por WhatsApp o en persona antes de aceptar.',lose:'La cuenta falsa empezó a pedirle dinero a tus amigos «de parte de Ale», y ya ve tus historias.'},
+ {t:'13:15',key:'Pide permisos que no necesita',app:'Ajustes',c:'#5f5a74',from:'FotoMágica IA',sub:'La instalaste para ponerle un filtro a una selfie',body:'FotoMágica IA quiere acceder a todas tus fotos, a tus contactos y a tu ubicación precisa.',acts:['Permitir','No permitir'],ok:1,why:'Para un filtro solo necesita la foto que elijas. Tus contactos y tu ubicación exacta no tienen nada que ver: da solo los permisos que tengan sentido.',lose:'La app subió todas tus fotos a sus servidores y vende tu ubicación a anunciantes.'},
+ {t:'14:10',key:'Es tu mamá y lo esperabas',app:'WhatsApp',c:'#4f9673',from:'Mamá',sub:'Contacto guardado',ctx:'Quedaste con tu mamá en que pasaría por ti a la salida.',body:'Ya llegué, estoy estacionada aquí, sal por la puerta de atrás',url:'https://maps.app.goo.gl/x8Kq2Lm',acts:['Abrir el link','No abrirlo'],ok:0,why:'Es tu mamá desde su número de siempre, lo esperabas, y goo.gl es el acortador oficial de Google Maps. Un link corto no siempre es trampa: importa quién lo manda y si lo esperabas.',over:'Tu mamá te esperó 20 minutos en la otra puerta.'},
+ {t:'16:20',key:'Un código nunca se comparte',app:'WhatsApp',c:'#4f9673',from:'Diego',sub:'Contacto guardado',ctx:'Te acaba de llegar un SMS con un código de WhatsApp que no pediste.',body:'wey, puse tu número por error al recuperar mi cuenta y te llegó un código de 6 dígitos, ¿me lo pasas?',acts:['Pasárselo','No pasárselo'],ok:1,why:'Ese código es para TU cuenta, no la de Diego. Su cuenta ya está hackeada y el atacante quiere la tuya. Un código nunca se comparte, aunque te lo pida un amigo.',lose:'Con ese código instalaron tu WhatsApp en otro celular. Te sacaron y le escriben a tus contactos.'},
+ {t:'18:00',key:'Ningún banco pide tu código',app:'Teléfono',c:'#5a80b0',from:'BancoSeguro',sub:'800 226 0100 · Llamada entrante',ctx:'En la pantalla aparece el nombre del banco de tu mamá. Ella te pidió estar al pendiente de su tarjeta.',body:'«Detectamos un cargo de $3 499 en la tarjeta. Para cancelarlo, díctenos el código que le acaba de llegar por SMS.»',acts:['Dictar el código','Colgar'],ok:1,why:'El nombre y el número que aparecen en pantalla se pueden falsificar. Un banco nunca te pide el código que te llega: con él autorizan el cargo, no lo cancelan. Cuelga y avísale a tu mamá.',lose:'El código no cancelaba nada: autorizaba una transferencia de $3 499.'},
+ {t:'19:30',key:'streamp1us lleva un 1 en vez de L',app:'Correo',c:'#5a80b0',from:'StreamPlus',sub:'facturacion@streamp1us.com',ctx:'Sí tienes StreamPlus, pagado con la tarjeta de tu papá.',body:'No pudimos procesar tu pago de este mes. Actualiza tu método de pago para seguir viendo tus series.',url:'https://streamp1us.com/account/payment',acts:['Abrir el link','No abrirlo'],ok:1,why:'Fíjate bien: streamp1us lleva un número 1 en lugar de la L. Sin urgencia y sin faltas de ortografía: las estafas de hoy se ven profesionales. Si dudas, entra directo a la app.',lose:'Escribiste los datos de la tarjeta de tu papá en una copia perfecta de la página.'},
+ {t:'21:00',key:'Tú pediste ese código',app:'Mensajes',c:'#4f9673',from:'TikTok',sub:'SMS',ctx:'Estás entrando a TikTok en tu celular nuevo y la app te acaba de pedir un código.',body:'[TikTok] 482913 es tu código de verificación. No lo compartas con nadie.',acts:['Escribirlo en la app','No usarlo'],ok:0,why:'Tú lo pediste hace segundos y lo escribes tú, en tu celular. Así funciona la verificación en dos pasos. La regla no es ignorar códigos: es nunca dárselos a otra persona.',over:'Te quedaste sin entrar a tu propia cuenta.'}];
+let di=0,lives=3,dok=0,dans=false;
+const mini=on=>`<svg viewBox="0 0 24 28"><path d="M12 1 22 5v8c0 7-4.5 11.5-10 14C6.5 24.5 2 20 2 13V5Z" fill="${on?'url(#mg)':'none'}" stroke="${on?'none':'currentColor'}" stroke-width="1.6" opacity="${on?1:.35}"/></svg>`;
+const livesR=()=>{$('#d-lives').innerHTML=[0,1,2].map(i=>mini(i<lives)).join('')};
+function diaStart(){di=0;lives=3;dok=0;sc.dia=0;showPts();diaRender()}
+function diaRender(){
+ livesR();const scr=$('#d-screen'),fb=$('#d-fb');
+ if(lives<=0||di>=DIA.length){
+  const alive=lives>0,t=alive?'23:59':DIA[di-1].t;
+  $('#d-prog').textContent='Fin del día';
+  scr.innerHTML=`<div class="clock">${t}</div><div class="dt">${alive?'Se terminó el día':'Cuenta comprometida'}</div><div class="notif"><b>${alive?'Sobreviviste':'Te hackearon'}</b><p>${dok} decisiones correctas de ${di}.</p></div>`;
+  fb.innerHTML=`<div class="res ${alive?'good':'badr'}"><h3>${alive?'Sobreviviste el día':'Te hackearon a las '+t}</h3><p>Ganaste <b>${sc.dia} puntos</b> en este reto.</p><p>${alive?'Nada mal: casi todos caen en el código de Diego o en el correo de StreamPlus.':'No te preocupes: estas trampas engañan a adultos todos los días. Ahora ya sabes en qué fijarte.'}</p><button class="go" data-next>Siguiente reto →</button></div>`;return}
+ const n=DIA[di];
+ $('#d-prog').textContent=`Notificación ${di+1} de ${DIA.length}`;
+ /* el orden de los botones se mezcla: la respuesta correcta no siempre está en el mismo lado */
+ const order=shuf([0,1]);
+ scr.innerHTML=`<div class="clock">${n.t}</div><div class="dt">Martes</div>${n.ctx?`<div class="ctx"><b>Situación:</b> ${esc(n.ctx)}</div>`:''}<div class="notif"><div class="app"><span class="ic" style="background:${n.c}">${n.app[0]}</span>${n.app}<span class="ago">ahora</span></div><b>${esc(n.from)}</b>${n.sub?`<small>${esc(n.sub)}</small>`:''}<p>${esc(n.body)}</p>${n.url?`<span class="url">${esc(n.url)}</span>`:''}</div><div class="acts">${order.map(i=>`<button class="act" data-i="${i}">${esc(n.acts[i])}</button>`).join('')}</div>`;
+ fb.innerHTML='<p class="hint">Lee todo con calma, incluido el contexto. Luego decide en el celular.</p>';dans=false}
+$('#d-screen').addEventListener('click',e=>{
+ const b=e.target.closest('.act');if(!b||dans)return;dans=true;
+ const n=DIA[di],i=+b.dataset.i,ok=i===n.ok;
+ $$('#d-screen .act').forEach(x=>{x.disabled=true;if(+x.dataset.i===n.ok)x.classList.add('right')});
+ if(!ok)b.classList.add('wrong');
+ let cls='good',h='¡Bien!',extra='';
+ if(ok){dok++;sc.dia+=10;showPts()}
+ else if(n.lose){lives--;cls='badr';h='Caíste. Pierdes un escudo';extra=`<p class="lose">${esc(n.lose)}</p>`}
+ else{cls='meh';h='Era real';extra=`<p class="lose">${esc(n.over)}</p>`}
+ livesR();
+ const last=lives<=0||di+1>=DIA.length;
+ $('#d-fb').innerHTML=`<div class="res ${cls}"><h3>${h}</h3><p class="key">La clave: <b>${esc(n.key)}</b></p>${extra}<p>${esc(n.why)}</p><button class="next" id="d-next">${last?'Ver cómo te fue':'Siguiente notificación'}</button></div>`;
+ $('#d-next').focus({preventScroll:true});
+ if(innerWidth<900)$('#d-fb').scrollIntoView({behavior:'smooth',block:'nearest'})});
+$('#d-fb').addEventListener('click',e=>{if(e.target.id==='d-next'){di++;diaRender();if(innerWidth<900)$('#d-screen').scrollIntoView({behavior:'smooth',block:'start'})}});
+
+/* ---------- Reto 2: Link o trampa ---------- */
+const REAL=['https://www.instagram.com/accounts/login','https://accounts.google.com/v3/signin','https://www.tiktok.com/@blindaje.digital','https://web.whatsapp.com/','https://www.roblox.com/es/home','https://classroom.google.com/u/0/c/NjQ5','https://m.youtube.com/watch?v=k3Lp9','https://www.mercadolibre.com.mx/ofertas','https://www.gob.mx/curp','https://help.instagram.com/368191326593075','https://discord.com/login','https://store.steampowered.com/app/730','https://maps.app.goo.gl/x8Kq2Lm','https://support.apple.com/es-mx/102614'];
+const FAKE=['https://www.instagrarn.com/accounts/login','https://www.lnstagram.com/accounts/login','https://accounts.google.com.signin-verify.co/v3','https://www.roblox.com.es-home.net/','https://www.rob1ox.com/es/home','https://web-whatsapp.com/','https://www.tiktok.com-login.app/@blindaje.digital','https://www.mercadolibre.com.mx.ofertas.top/','https://www.gob.mx-curp.org/consulta','https://discord.gift-nitro.com/claim','https://store.steampowerd.com/app/730','https://m.youtube.com.watch-video.cc/?v=k3Lp9','https://support-apple.com/es-mx/102614','https://www.mercadolibre-mx.com/ofertas','https://accounts.goog1e.com/v3/signin'];
+const ALL=[...REAL.map(u=>[u,1]),...FAKE.map(u=>[u,0])];
+const split=u=>{const pr=(u.match(/^https?:\/\//)||[''])[0],r=u.slice(pr.length),i=r.indexOf('/'),h=i<0?r:r.slice(0,i);return{pr,h,path:i<0?'':r.slice(i)}};
+const reg=h=>{const p=h.split('.'),n=/\.(com|gob|edu|org)\.mx$/.test(h)?3:2;return p.slice(-n).join('.')};
+const hl=u=>{const s=split(u),d=reg(s.h);return `<span class="pre">${esc(s.pr+s.h.slice(0,s.h.length-d.length))}</span><span class="dom">${esc(d)}</span><span class="pre">${esc(s.path)}</span>`};
+let run=false,tl=40,endAt=0,lsc=0,stk=0,hits=0,tries=0,q=[],cur=null,miss=[],at;
+const aHud=()=>{$('#a-t').textContent=Math.max(0,tl);$('#a-s').textContent=lsc;$('#a-k').textContent=stk;$('#a-bar').style.width=Math.max(0,tl)/40*100+'%';$('#a-bar').style.background=tl<=10?'var(--bad)':'var(--grad)'};
+const aNext=()=>{let prev=cur;if(!q.length)q=shuf(ALL);cur=q.pop();if(prev&&cur[0]===prev[0]&&q.length)cur=q.pop();const s=split(cur[0]);$('#a-url').innerHTML=`<span><span class="pre">${esc(s.pr)}</span>${esc(s.h+s.path)}</span>`};
+function aStop(){clearInterval(at);run=false}
+function aIntro(){aStop();lsc=0;sc.links=0;showPts();$('#a-intro').hidden=false;$('#a-game').hidden=true;$('#a-end').hidden=true}
+function aStart(){$('#a-last').textContent='Con 3 aciertos seguidos cada acierto vale 15.';run=true;cur=null;tl=40;endAt=Date.now()+40000;lsc=0;stk=0;hits=0;tries=0;miss=[];q=shuf(ALL);sc.links=0;showPts();$('#a-intro').hidden=true;$('#a-end').hidden=true;$('#a-game').hidden=false;$('#a-url').className='urlbox';aNext();aHud();clearInterval(at);at=setInterval(()=>{tl=Math.ceil((endAt-Date.now())/1000);aHud();if(tl<=0)aEnd()},250)}
+function aAns(r){if(!run)return;const ok=r===cur[1];tries++;if(ok){hits++;stk++;lsc+=stk>=3?15:10}else{stk=0;lsc=Math.max(0,lsc-10);if(!miss.some(m=>m[0]===cur[0]))miss.push(cur)}
+ const pv=cur;$('#a-last').innerHTML=`<b style="color:${ok?'var(--ok)':'var(--bad)'}">${ok?'Correcto':'Fallaste'}</b> · ${pv[1]?'Era real':'Era trampa'}: te llevaba a <span class="dom">${esc(reg(split(pv[0]).h))}</span>${ok&&stk>=3?' · racha: +15':''}`;
+ sc.links=lsc;showPts();const b=$('#a-url');b.className='urlbox';void b.offsetWidth;b.classList.add(ok?'ok':'no');aNext();aHud()}
+function aEnd(){aStop();sc.links=lsc;showPts();$('#a-game').hidden=true;$('#a-end').hidden=false;$('#a-final').textContent=lsc;
+ $('#a-acc').textContent=tries?`Acertaste ${hits} de ${tries} enlaces (${Math.round(hits/tries*100)}%).`:'No alcanzaste a responder ningún enlace.';
+ $('#a-miss').innerHTML=miss.length?miss.map(m=>`<li><span class="mono" style="overflow-wrap:anywhere">${hl(m[0])}</span><br>${m[1]?'Era real':'Era trampa'}: el dominio real es <b>${esc(reg(split(m[0]).h))}</b></li>`).join(''):'<li>Ninguno. Lees dominios como experto.</li>'}
+$('#a-go').addEventListener('click',aStart);$('#a-again').addEventListener('click',aStart);
+$('#a-r').addEventListener('click',()=>aAns(1));$('#a-f').addEventListener('click',()=>aAns(0));
+addEventListener('keydown',e=>{if(step!==2||!run)return;if(e.key==='ArrowLeft'){e.preventDefault();aAns(1)}if(e.key==='ArrowRight'){e.preventDefault();aAns(0)}});
+
+/* ---------- Reto 3: Hazte hacker ---------- */
+const TILES=[['Feliz cumple a mí','14 de mayo','#e6ad5c,#d77a55'],['Bombón cumple 3 años','mi perrito','#b35c7a,#7568b5'],['¡Vamos Pumas!','en el estadio','#41507a,#ab9763'],['Con Ale','mi mejor amiga','#d77a55,#b35c7a'],['Veracruz','vacaciones','#5a80b0,#4f9673'],['Primer día','prepa 5','#7568b5,#5a80b0']];
+$('#h-tiles').innerHTML=TILES.map(t=>`<div class="tile" style="background:linear-gradient(150deg,${t[2]})">${t[0]}<em>${t[1]}</em></div>`).join('');
+const HOPTS=['Bombon2009','Bombon14','Bombon1405','Pumas1405','SofiBombon','Bombon0514','Ale1405','Pumas2009'],HOK='Bombon1405';
+let htries=0,hdone=false,hPts=0,bestLv=-1;
+const LVP=[0,0,5,15,30];const lvPts=()=>bestLv<0?0:LVP[bestLv];
+function hackStart(){htries=0;hdone=false;hPts=0;bestLv=-1;sc.hacker=0;showPts();$('#h-msg').textContent='¿Cuál es su contraseña? Primer intento: 40 puntos.';$('#h-res').innerHTML='';$('#lab').hidden=true;$('#pw').value='';labRender();$('#h-opts').innerHTML=shuf(HOPTS).map(o=>`<button class="opt" data-o="${o}">${o}</button>`).join('')}
+$('#h-opts').addEventListener('click',e=>{
+ const b=e.target.closest('.opt');if(!b||hdone||b.disabled)return;htries++;b.disabled=true;
+ if(b.dataset.o===HOK){b.classList.add('right');hdone=true;hPts=[40,25,10][htries-1];$('#h-msg').textContent=`¡Entraste en el intento ${htries}! +${hPts} puntos`}
+ else{b.classList.add('wrong');
+  if(htries>=3){hdone=true;$$('#h-opts .opt').forEach(x=>{if(x.dataset.o===HOK)x.classList.add('right')});$('#h-msg').textContent='Se acabaron tus intentos.'}
+  else $('#h-msg').textContent=htries===1?'No. Pista: es el nombre de alguien a quien quiere mucho, más unos números.':'Casi. Pista: los números son una fecha que publicó, en orden día y mes.'}
+ sc.hacker=hPts+lvPts();showPts();
+ if(hdone){$$('#h-opts .opt').forEach(x=>x.disabled=true);$('#h-res').innerHTML=`<div class="res"><p>Era <b class="mono">Bombon1405</b>: el nombre de su perrito más su cumpleaños (14 de mayo). Las dos cosas están en su perfil.</p><p>Los atacantes arman listas con lo que publicas (mascotas, fechas, equipos, nombres) y las prueban todas en segundos.</p></div>`;$('#lab').hidden=false;setTimeout(()=>{$('#lab').scrollIntoView({behavior:'smooth'});$('#pw').focus({preventScroll:true})},900)}});
+const COMMON=new Set(['123456','12345678','123456789','1234567890','password','contrasena','qwerty','abc123','111111','000000','teamo','tequiero','hola','hola123','admin','futbol','mexico','puebla','iloveyou','america','pumas','chivas','tigres','cruzazul','rayados','barcelona','madrid','bombon','firulais','luna','max','princesa','dragon','pokemon','minecraft','roblox','fortnite','fernanda','daniela','alejandro','sofia','mariana','jesus','dios','amor','familia']);
+const MONTHS=/enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre/;
+function analyze(p){
+ const L=[...p].length,lo=/[a-zñ]/.test(p),up=/[A-ZÑ]/.test(p),dg=/\d/.test(p),sy=/[^A-Za-zñÑ0-9]/.test(p);
+ const cs=(lo?26:0)+(up?26:0)+(dg?10:0)+(sy?32:0);let lg=L&&cs?L*Math.log10(cs):0;
+ const base=p.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''),core=base.replace(/[^a-zñ]/g,'');
+ const dict=COMMON.has(base)||COMMON.has(core)||(/^\d+$/.test(base)&&L<=10);
+ const pers=/(19[5-9]\d|20[0-2]\d)/.test(p)||MONTHS.test(base);
+ const seq=/(0123|1234|2345|3456|4567|5678|6789|abcd|qwer|asdf)/i.test(p)||/(.)\1\1/.test(p);
+ if(dict)lg=Math.min(lg,4);else{if(pers)lg-=3;if(seq)lg*=.7}
+ return{lg:Math.max(0,lg),dict,pers,checks:[[L>=12,'12 caracteres o más'],[lo&&up,'Mayúsculas y minúsculas'],[dg,'Números'],[sy,'Símbolos como # ! - ?'],[!dict,'No es una palabra o clave común'],[!pers,'Sin años ni fechas'],[!seq,'Sin secuencias como 1234 o aaa']]}}
+const SC=[[36,'sextillones'],[33,'mil quintillones'],[30,'quintillones'],[27,'mil cuatrillones'],[24,'cuatrillones'],[21,'mil trillones'],[18,'trillones'],[15,'mil billones'],[12,'billones'],[9,'mil millones'],[6,'millones'],[3,'mil']];
+function fmtBig(lg){
+ if(lg<3)return Math.max(1,Math.round(10**lg)).toLocaleString('es-MX');
+ if(lg>=39)return 'un 1 seguido de '+Math.floor(lg)+' ceros';
+ for(const[e,n]of SC)if(lg>=e){const r=Math.min(999,Math.round(10**(lg-e)));if(r===1){if(n.startsWith('mil'))return n;return '1 '+n.replace(/ones$/,'ón')}return r+' '+n}}
+const pl=(n,w)=>n+' '+w+(n===1?'':'s');
+function fmtTime(l){
+ if(l<0)return 'Al instante';const s=10**l;
+ if(s<60)return pl(Math.max(1,Math.round(s)),'segundo');if(s<3600)return pl(Math.round(s/60),'minuto');
+ if(s<86400)return pl(Math.round(s/3600),'hora');if(s<3.156e7)return pl(Math.round(s/86400),'día');
+ const ly=l-7.499;if(ly<3)return pl(Math.round(10**ly),'año');if(ly>10.14)return 'Más que la edad del universo';
+ const b=fmtBig(ly);return b+(/(ones|ón)$/.test(b)?' de años':' años')}
+const LV=[['Muy débil','#bf5148'],['Débil','#d77a55'],['Regular','#b98b31'],['Fuerte','#3d8761'],['Blindada','#7568b5']];
+let ct,dt;
+function crack(p,weak){
+ clearInterval(ct);const el=$('#crack'),C='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#!?_-';let k=0;el.className='crack';
+ const end=()=>{clearInterval(ct);if(weak){el.className='crack red';el.textContent='Descifrada: '+p}else el.textContent='Sin éxito. La computadora sigue intentando…'};
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return end();
+ ct=setInterval(()=>{let s='';for(const _ of p)s+=C[rnd(C.length)];el.textContent='Probando: '+s;if(++k>=18)end()},45)}
+function labRender(){
+ const p=$('#pw').value;
+ if(!p){$('#l-time').textContent='—';$('#l-lvl').textContent='—';$('#l-lvl').style.color='';$('#l-bar').style.width='0';$('#l-checks').innerHTML='';clearInterval(ct);clearTimeout(dt);$('#crack').className='crack';$('#crack').textContent='Una computadora espera tu contraseña…';$('#l-pts').textContent=lvPts();return}
+ const a=analyze(p),lt=a.lg-10,lv=lt<0?0:lt<4.94?1:lt<9.5?2:lt<13.5?3:4;
+ $('#l-time').textContent=fmtTime(lt);$('#l-lvl').textContent=LV[lv][0];$('#l-lvl').style.color=LV[lv][1];
+ const bar=$('#l-bar');bar.style.width=Math.min(100,Math.max(5,(lt+3)/20*100))+'%';bar.style.background=LV[lv][1];
+ $('#l-comb').textContent=a.dict?'Es una palabra o clave común: está en las listas que los atacantes prueban primero.':a.pers&&lv<3?'Tiene un año o una fecha: es lo primero que prueba alguien que te conoce o ve tu perfil.':`Combinaciones que tendría que probar: ${fmtBig(a.lg)}, a 10 mil millones de intentos por segundo.`;
+ $('#l-checks').innerHTML=a.checks.map(c=>`<li class="${c[0]?'y':''}">${c[1]}</li>`).join('');
+ clearTimeout(dt);dt=setTimeout(()=>crack(p,lv<=1),250);
+ if(lv>bestLv)bestLv=lv;$('#l-pts').textContent=lvPts();sc.hacker=hPts+lvPts();showPts()}
+$('#pw').addEventListener('input',labRender);
+const WORDS=['Ajolote','Cometa','Tamal','Nopal','Cohete','Mango','Jaguar','Volcan','Pixel','Cactus','Mapache','Trueno','Panda','Galleta','Robot','Elote','Nube','Pirata','Coyote','Canica','Tlacoyo','Popote','Mariachi','Tortuga','Lagarto','Chicle','Marimba','Quetzal'],SYM='#!?-_*+';
+$('#gen').addEventListener('click',()=>{const w=()=>WORDS[rnd(WORDS.length)];$('#pw').value=`${w()}${SYM[rnd(7)]}${w()}${rnd(90)+10}${SYM[rnd(7)]}${w()}`;labRender()});
+
+/* ---------- Reto 4: Modo privado ---------- */
+const PRIV=[
+ {k:'priv',t:'Cuenta privada',safe:true,why:'Con la cuenta pública cualquiera ve tus fotos e historias.'},
+ {k:'tfa',t:'Verificación en dos pasos',safe:true,why:'Aunque roben tu contraseña, sin el segundo paso no pueden entrar.'},
+ {k:'loc',t:'Compartir mi ubicación en el mapa con mis seguidores',safe:false,why:'Tus seguidores no son solo tus amigos: saben dónde estás en este momento.'},
+ {k:'bio',t:'Mostrar mi escuela en la bio',safe:false,why:'Con eso ya saben dónde encontrarte entre semana.'},
+ {k:'dm',t:'Recibir mensajes de cualquier persona',safe:false,why:'Así llegan directo los perfiles falsos y los acosadores.'},
+ {k:'tag',t:'Revisar las etiquetas antes de que aparezcan en mi perfil',safe:true,why:'Si no las revisas, apareces en fotos de otros sin enterarte.'},
+ {k:'onl',t:'Mostrar cuando estoy en línea',safe:false,why:'Revela tus horarios: cuándo duermes, cuándo sales, cuándo estás solo.'},
+ {k:'geo',t:'Guardar la ubicación en mis fotos',safe:false,why:'Cada foto dice dónde la tomaste, incluida tu casa.'},
+ {k:'alr',t:'Avisarme cuando alguien entre a mi cuenta',safe:true,why:'Es tu alarma: si alguien entra, te enteras al momento.'},
+ {k:'tel',t:'Que me encuentren por mi número de teléfono',safe:false,why:'Cualquiera con tu número (de un grupo, de una rifa) llega a tu perfil.'}];
+/* dm y alr ya empiezan bien: quien voltea todos los ajustes a ciegas pierde puntos */
+const PDEF={priv:false,tfa:false,loc:true,bio:true,dm:false,tag:false,onl:true,geo:true,alr:true,tel:true};
+let ps={},pDone=false;
+const PT=[['Mi casa','#d77a55,#b35c7a'],['Prepa 5','#7568b5,#5a80b0'],['Gym Centro','#41507a,#ab9763'],['Parque Juárez','#4f9673,#5a80b0'],['Casa de Ale','#e6ad5c,#d77a55'],['Tacos Don Beto','#b35c7a,#7568b5']];
+const pin='<svg viewBox="0 0 12 16" width="10" height="13" style="vertical-align:-1px;margin-right:3px"><path d="M6 0a6 6 0 0 1 6 6c0 4.5-6 10-6 10S0 10.5 0 6a6 6 0 0 1 6-6Z" fill="#fff"/></svg>';
+function privStart(){ps={...PDEF};pDone=false;sc.priv=0;showPts();$('#p-res').innerHTML='';$('#p-check').hidden=false;
+ $('#p-list').innerHTML=shuf(PRIV).map(p=>`<div class="tg" id="tg-${p.k}"><div><b>${p.t}</b><small id="w-${p.k}"></small></div><div class="tgr"><span class="swl" id="s-${p.k}">${ps[p.k]?'Activado':'Apagado'}</span><button class="sw" role="switch" aria-checked="${ps[p.k]}" data-k="${p.k}" aria-label="${p.t}"></button></div></div>`).join('');privPrev()}
+function privPrev(){
+ const r=k=>ps[k]!==PRIV.find(p=>p.k===k).safe;
+ const tiles=PT.map((t,i)=>`<div class="tile" style="background:linear-gradient(150deg,${t[1]})">${r('geo')?`<span>${pin}${t[0]}</span>`:['Domingo','Con Ale','Selfie','Atardecer','Pijamada','Cena'][i]}</div>`).join('');
+ $('#p-prev').innerHTML=`<div class="ph"><div class="av">TÚ</div><div><b>@${esc(player.n.toLowerCase().replace(/[^a-z0-9ñ]+/g,'.')||'tu.usuario')}</b>${r('onl')?'<div style="font-size:13px"><span class="online"></span>En línea ahora</div>':''}<div style="font-size:14px">${r('bio')?'Prepa 5 · Puebla':'Música, tacos y memes'}</div></div></div>${r('loc')?'<div class="pvx">En el mapa: Av. Reforma 512, Centro · hace 2 min</div>':''}${r('tel')?'<div class="pvx">Encontrable con el número 222 ••• ••81</div>':''}${r('dm')?'<div class="pvbtn">Enviar mensaje</div>':'<div class="pvbtn off">Solo tus amigos pueden escribirte</div>'}${r('priv')?`<div class="tiles">${tiles}</div>`:'<div class="locked">Esta cuenta es privada</div>'}${r('tag')?'<div class="pvx">Aparece en 14 fotos de otras personas</div>':''}`}
+$('#p-list').addEventListener('click',e=>{const b=e.target.closest('.sw');if(!b||pDone)return;const k=b.dataset.k;ps[k]=!ps[k];b.setAttribute('aria-checked',ps[k]);$('#s-'+k).textContent=ps[k]?'Activado':'Apagado';privPrev()});
+$('#p-check').addEventListener('click',()=>{
+ pDone=true;let good=0;
+ PRIV.forEach(p=>{const ok=ps[p.k]===p.safe;if(ok)good++;$('#tg-'+p.k).classList.add(ok?'okk':'bad');$('#w-'+p.k).textContent=(ok?'Bien. ':`Debía estar ${p.safe?'activado':'apagado'}. `)+p.why;$(`#tg-${p.k} .sw`).disabled=true});
+ sc.priv=good*5;showPts();$('#p-check').hidden=true;
+ $('#p-res').innerHTML=`<div class="res ${good>=8?'good':good>=5?'meh':'badr'}" style="margin-top:16px"><h3>${good} de 10 ajustes correctos</h3><p>+${sc.priv} puntos. Revisa los que quedaron en rojo: son los mismos ajustes que tienes en tus apps reales.</p><button class="go" data-next>Ver el podio →</button></div>`;
+ $('#p-res').scrollIntoView({behavior:'smooth',block:'center'})});
+
+/* ---------- Podio ---------- */
+function final(){
+ const s=total();board=board.filter(r=>r.id!==player.id);board.push({n:player.n,s,id:player.id});board.sort((a,b)=>b.s-a.s||a.id-b.id);board=board.slice(0,50);saveBoard();
+ const pos=board.findIndex(r=>r.id===player.id)+1;
+ $('#f-title').textContent=`¡Terminaste, ${player.n}!`;$('#f-total').textContent=s;
+ $('#f-brk').innerHTML=`<span>Celular ${sc.dia}</span><span>Links ${sc.links}</span><span>Hacker ${sc.hacker}</span><span>Privacidad ${sc.priv}</span>`;
+ $('#f-place').textContent=pos?(pos<=3?`¡Estás en el podio! Lugar ${pos} de ${board.length}.`:`Quedaste en el lugar ${pos} de ${board.length}.`):'';
+ const top=board.slice(0,3),order=[1,0,2];
+ $('#podium').innerHTML=order.map(i=>{const r=top[i];return r?`<div class="pod p${i+1} ${r.id===player.id?'me':''}"><div class="nm">${esc(r.n)}</div><div class="pt">${r.s} pts</div><div class="blk">${i+1}</div></div>`:`<div class="pod p${i+1}"><div class="nm">—</div><div class="pt">&nbsp;</div><div class="blk" style="opacity:.35">${i+1}</div></div>`}).join('');
+ const rest=board.slice(3,10);let html=rest.map((r,i)=>`<tr class="${r.id===player.id?'me':''}"><td>${i+4}</td><td>${esc(r.n)}</td><td class="num">${r.s} pts</td></tr>`).join('');
+ if(pos>10)html+=`<tr class="me"><td>${pos}</td><td>${esc(player.n)}</td><td class="num">${s} pts</td></tr>`;
+ $('#f-rest').innerHTML=html}
+$('#f-next').addEventListener('click',()=>{$('#name').value='';go(0);setTimeout(()=>$('#name').focus(),300)});
+let clr=0;$('#f-clear').addEventListener('click',()=>{const b=$('#f-clear');if(!clr){clr=setTimeout(()=>{clr=0;b.textContent='Borrar podio'},3000);b.textContent='Toca otra vez para borrar todo el podio';return}clearTimeout(clr);clr=0;board=[];saveBoard();b.textContent='Podio borrado';final()});
+
+go(0);
+}
+</script>
+</body></html>
