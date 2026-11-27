@@ -306,7 +306,7 @@ kbd{font:600 12px "JetBrains Mono",monospace;background:var(--soft);border:1px s
 
 <footer class="band foot"><div class="wrap">
   <p><b>Blindaje digital</b> · Daniel del Valle Andrade, Mario Imanol Jiménez Bibiano y Eduardo Isaí Sastre Flores · Grupo 7C · Universidad del Valle de Puebla</p>
-  <p>Todos los mensajes, perfiles y enlaces son simulados para practicar; StreamPlus, EnvíoExpress y BancoSeguro son marcas inventadas. Ningún enlace funciona. El podio se guarda solo en este dispositivo.</p>
+  <p>Todos los mensajes, perfiles y enlaces son simulados para practicar; StreamPlus, EnvíoExpress y BancoSeguro son marcas inventadas. Ningún enlace funciona. El podio se guarda en este dispositivo y, si el taller lo conecta, en una hoja compartida.</p>
 </div></footer>
 
 <script>
@@ -329,6 +329,11 @@ const total=()=>sc.dia+sc.links+sc.hacker+sc.priv;
 const showPts=()=>{$('#pts').textContent=total()};
 let board=[];try{board=JSON.parse(localStorage.getItem('bd-podio')||'[]')}catch(e){}
 const saveBoard=()=>{try{localStorage.setItem('bd-podio',JSON.stringify(board))}catch(e){}};
+/* Podio compartido: pega aquí la URL de tu Apps Script (termina en /exec). Vacío = solo este dispositivo. */
+const ENDPOINT='';
+const mergeBoard=list=>{if(!Array.isArray(list))return;const m=new Map(board.map(r=>[r.id,r]));list.forEach(r=>{if(r&&r.id&&r.n&&Number.isFinite(+r.s))m.set(+r.id,{n:String(r.n).slice(0,18),s:+r.s,id:+r.id})});board=[...m.values()].sort((a,b)=>b.s-a.s||a.id-b.id).slice(0,50);saveBoard()};
+async function pull(){if(!ENDPOINT)return false;try{const r=await fetch(ENDPOINT+'?t='+Date.now());mergeBoard(await r.json());return true}catch(e){return false}}
+async function push(r){if(!ENDPOINT)return;try{await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(r)})}catch(e){}}
 function stepsRender(){
  const el=$('#steps');if(step===0){el.innerHTML='';return}
  el.innerHTML=STEPS.map((s,i)=>{const k=i+1,c=k===step?'now':k<step?'past':'';return `${i?'<b></b>':''}<span class="${c}"><i>${k<step?'✓':k}</i><em>${s}</em></span>`}).join('')}
@@ -336,7 +341,7 @@ function go(n){
  step=n;$$('.view').forEach((v,i)=>v.classList.toggle('on',i===n));
  $('#ptsPill').hidden=$('#reset').hidden=(n===0||n===5);
  stepsRender();showPts();scrollTo(0,0);
- if(n===0)homeRank();if(n===1)diaStart();if(n===2)aIntro();if(n===3)hackStart();if(n===4)privStart();if(n===5)final()}
+ if(n===0){homeRank();pull().then(ok=>{if(ok&&step===0)homeRank()})}if(n===1)diaStart();if(n===2)aIntro();if(n===3)hackStart();if(n===4)privStart();if(n===5)final()}
 const nextStep=()=>go(step+1);
 document.addEventListener('click',e=>{
  if(e.target.closest('[data-next]'))nextStep();
@@ -510,7 +515,7 @@ $('#p-check').addEventListener('click',()=>{
  $('#p-res').scrollIntoView({behavior:'smooth',block:'center'})});
 
 /* ---------- Podio ---------- */
-function final(){
+function final(re){
  const s=total();board=board.filter(r=>r.id!==player.id);board.push({n:player.n,s,id:player.id});board.sort((a,b)=>b.s-a.s||a.id-b.id);board=board.slice(0,50);saveBoard();
  const pos=board.findIndex(r=>r.id===player.id)+1;
  $('#f-title').textContent=`¡Terminaste, ${player.n}!`;$('#f-total').textContent=s;
@@ -520,7 +525,8 @@ function final(){
  $('#podium').innerHTML=order.map(i=>{const r=top[i];return r?`<div class="pod p${i+1} ${r.id===player.id?'me':''}"><div class="nm">${esc(r.n)}</div><div class="pt">${r.s} pts</div><div class="blk">${i+1}</div></div>`:`<div class="pod p${i+1}"><div class="nm">—</div><div class="pt">&nbsp;</div><div class="blk" style="opacity:.35">${i+1}</div></div>`}).join('');
  const rest=board.slice(3,10);let html=rest.map((r,i)=>`<tr class="${r.id===player.id?'me':''}"><td>${i+4}</td><td>${esc(r.n)}</td><td class="num">${r.s} pts</td></tr>`).join('');
  if(pos>10)html+=`<tr class="me"><td>${pos}</td><td>${esc(player.n)}</td><td class="num">${s} pts</td></tr>`;
- $('#f-rest').innerHTML=html}
+ $('#f-rest').innerHTML=html;
+ if(!re)push({n:player.n,s,id:player.id}).then(pull).then(ok=>{if(ok&&step===5)final(true)})}
 $('#f-next').addEventListener('click',()=>{$('#name').value='';go(0);setTimeout(()=>$('#name').focus(),300)});
 let clr=0;$('#f-clear').addEventListener('click',()=>{const b=$('#f-clear');if(!clr){clr=setTimeout(()=>{clr=0;b.textContent='Borrar podio'},3000);b.textContent='Toca otra vez para borrar todo el podio';return}clearTimeout(clr);clr=0;board=[];saveBoard();b.textContent='Podio borrado';final()});
 
